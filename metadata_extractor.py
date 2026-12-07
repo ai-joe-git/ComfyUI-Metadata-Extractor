@@ -211,14 +211,14 @@ class MetadataExtractorImproved:
                 # Extract seed from RandomNoise node
                 if class_type == 'RandomNoise':
                     if 'noise_seed' in inputs:
-                        result['seed'] = int(inputs['noise_seed'])
-                        print(f"[Metadata] ✅ Seed: {result['seed']}")
-                    elif isinstance(inputs.get('noise_seed'), list):
-                        # Handle array format: ["get", ["123", 0]]
-                        try:
-                            result['seed'] = int(inputs['noise_seed'][0])
-                        except:
-                            pass
+                        if isinstance(inputs['noise_seed'], list):
+                            # Linked seed from another node: ["node_id", slot] -
+                            # there is no literal value to read, so skip it
+                            # instead of aborting the whole parse
+                            print("[Metadata] ℹ️ Seed linked from another node")
+                        else:
+                            result['seed'] = int(inputs['noise_seed'])
+                            print(f"[Metadata] ✅ Seed: {result['seed']}")
 
                 # Extract sampler
                 if class_type == 'KSamplerSelect':
